@@ -1,0 +1,4 @@
+[
+  {"name":"bastion","hostname":"bastion.internal","user":"deploy","port":22,"identity_file":"~/.ssh/id_ed25519","proxy_jump":""},
+  {"name":"db-prod","hostname":"10.20.0.12","user":"dba","port":2222,"identity_file":"~/.ssh/id_prod","proxy_jump":"bastion"}
+]

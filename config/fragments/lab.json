@@ -1,0 +1,4 @@
+[
+  {"name":"lab-gpu","hostname":"gpu.lab.internal","user":"researcher","port":22,"identity_file":"~/.ssh/id_lab","proxy_jump":"bastion"},
+  {"name":"dns-cache","hostname":"10.30.0.53","user":"ops","port":2200,"identity_file":"~/.ssh/id_lab","proxy_jump":""}
+]
