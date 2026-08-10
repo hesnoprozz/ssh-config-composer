@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=../lib/config.sh
+source "$ROOT_DIR/lib/config.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: ssh-config-build [options]
+
+Options:
+  --config FILE   Include list JSON (default: config/hosts.json)
+  --out FILE      Write generated config to FILE
+  --check         Validate fragments without writing
+  --list          Print host aliases in include order
+  -h, --help      Show this help
+USAGE
+}
+
+config_file="$ROOT_DIR/config/hosts.json"
+output_file=""
+mode="render"
+
+while (( $# > 0 )); do
+  case "$1" in
+    --config)
+      shift
+      (( $# > 0 )) || die "--config needs a path"
+      config_file="$1"
+      ;;
+    --out)
+      shift
+      (( $# > 0 )) || die "--out needs a path"
+      output_file="$1"
+      ;;
+    --check)
+      mode="check"
+      ;;
+    --list)
+      mode="list"
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      die "unknown option: $1"
+      ;;
+  esac
+  shift
+done
+
+need_file "$config_file"
+
+case "$mode" in
+  check)
+    render_config "$config_file" /dev/null
+    printf 'ok: %s\n' "$config_file"
+    ;;
+  list)
+    list_hosts "$config_file"
+    ;;
+  render)
+    if [[ -n "$output_file" ]]; then
+      render_config "$config_file" "$output_file"
+      printf 'wrote %s\n' "$output_file" >&2
+    else
+      render_config "$config_file"
+    fi
+    ;;
+  *)
+    die "unknown mode: $mode"
+    ;;
+esac
